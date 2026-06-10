@@ -4,9 +4,10 @@
  */
 
 import { Temple, Initiative, GalleryItem } from './types';
-import templeHeroBanner from './assets/images/temple_hero_banner_1780058391675.png';
-import templeRituals from './assets/images/temple_rituals_1780058418491.png';
-import communitySeva from './assets/images/community_seva_1780058438596.png';
+
+const templeHeroBanner = "https://images.unsplash.com/photo-1602631985686-2bb06869661e?auto=format&fit=crop&w=1200&q=80";
+const templeRituals = "https://images.unsplash.com/photo-1514222134-b57cbb8ce073?auto=format&fit=crop&w=800&q=80";
+const communitySeva = "https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=800&q=80";
 
 export const TRUST_META = {
   name: "Kalavapudi Krishnamacharyulu Memorial Charitable and Dharma Trust",
@@ -15,7 +16,7 @@ export const TRUST_META = {
   regNo: "VSP/BK4/108/2026",
   panNo: "AABTK1082M",
   taxCode80G: "CIT(EXEMPT)/VSP/80G/2026-27/A/10421",
-  fcraRegNo: "FCRA-IV/0120260301",
+  fcraRegNo: "",
   contact: {
     address: "Flat 402, Srinivasa Elite Apartment, Sector-5, MVP Colony, Visakhapatnam, Andhra Pradesh, India - 530017",
     email: "contact@kalavapuditrust.org",
@@ -32,14 +33,6 @@ export const TRUST_META = {
       branch: "MVP Colony Branch, Visakhapatnam",
       ifscCode: "SBIN0008023",
       micrCode: "530002012"
-    },
-    fcra: {
-      accountName: "Kalavapudi Krishnamacharyulu Memorial Charitable and Dharma Trust (FCRA)",
-      accountNumber: "42031020202099",
-      bankName: "State Bank of India (SBI)",
-      branch: "New Delhi Main Branch (NDMB), Parliament Street, New Delhi",
-      ifscCode: "SBIN0000691",
-      swiftCode: "SBININBB108"
     }
   }
 };

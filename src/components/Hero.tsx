@@ -7,7 +7,8 @@ import React, { useState } from 'react';
 import { ShieldCheck, HeartHandshake, HelpCircle, ArrowRight, Landmark, X } from 'lucide-react';
 import { TRUST_META, MISSION_VISION } from '../data';
 import { motion, AnimatePresence } from 'motion/react';
-import templeHeroBanner from '../assets/images/temple_hero_banner_1780058391675.png';
+import TrustImpact from './TrustImpact';
+import templeHeroBanner from '../assets/images/gopuram_sunrise_hero_1781100969577.png';
 
 interface HeroProps {
   onNavigate: (sectionId: string) => void;
@@ -25,6 +26,17 @@ export default function Hero({ onNavigate }: HeroProps) {
 
       {/* Main Banner Block */}
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12 lg:pt-12 lg:pb-16 flex flex-col items-center">
+        
+        {/* Centered Under Construction Indicator */}
+        <div className="mb-6 flex justify-center" id="under_construction_badge">
+          <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[10px] sm:text-xs font-mono font-bold uppercase tracking-widest bg-amber-100 text-amber-900 border border-amber-300 shadow-xs">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-600"></span>
+            </span>
+            Portal Under Construction
+          </span>
+        </div>
         
         {/* Top Digital Archive Greeting Notice Banner */}
         <AnimatePresence>
@@ -65,15 +77,16 @@ export default function Hero({ onNavigate }: HeroProps) {
         </AnimatePresence>
 
         {/* Banner with Saffron/Gold Background Overlay */}
-        <div className="relative w-full rounded-2xl overflow-hidden shadow-2xl border-2 border-amber-200/50 min-h-[480px] lg:min-h-[520px] flex flex-col justify-end p-6 sm:p-10 lg:p-12 mb-12">
+        <div className="relative w-full rounded-2xl overflow-hidden shadow-2xl border-2 border-amber-200/50 min-h-[480px] lg:min-h-[520px] flex flex-col justify-end p-6 sm:p-10 lg:p-12 mb-12 group">
           
           {/* Background Image with Referrer Policy and Elegant Dark Overlay */}
           <div className="absolute inset-0 z-0">
             <img
               src={templeHeroBanner}
               alt="Magnificent Temple Gopuram at Sunrise"
-              className="w-full h-full object-cover object-center md:object-[center_35%] select-none scale-105 hover:scale-100 transition-transform duration-1000 ease-out"
+              className="w-full h-full object-cover object-center select-none scale-100 group-hover:scale-105 transition-transform duration-[1200ms] ease-out-quad"
               referrerPolicy="no-referrer"
+              loading="eager"
             />
             {/* Spiritual gradient overlay: saffron tinted black */}
             <div className="absolute inset-0 bg-gradient-to-t from-amber-950 via-amber-950/70 to-orange-950/40" />
@@ -90,7 +103,7 @@ export default function Hero({ onNavigate }: HeroProps) {
               className="inline-flex items-center space-x-2 bg-gradient-to-r from-orange-600 to-amber-500 text-white text-[10px] sm:text-xs font-bold uppercase tracking-widest px-3.5 py-1.5 rounded-full shadow-sm shadow-orange-900/30 mb-4 sm:mb-6 border border-yellow-400/20"
             >
               <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Registered 2026 | 80G & FCRA Compliant</span>
+              <span>Registered 2026 | 80G Compliant</span>
             </motion.div>
 
             {/* Trust Name */}
@@ -206,6 +219,9 @@ export default function Hero({ onNavigate }: HeroProps) {
           </motion.div>
 
         </div>
+
+        {/* Dynamic Recharts Impact Dashboard Section */}
+        <TrustImpact />
 
       </div>
     </div>

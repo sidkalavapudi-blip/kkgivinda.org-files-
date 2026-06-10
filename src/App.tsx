@@ -16,6 +16,7 @@ import Temples from './components/Temples';
 import DonationForm from './components/DonationForm';
 import Gallery from './components/Gallery';
 import Contact from './components/Contact';
+import Structure from './components/Structure';
 import Footer from './components/Footer';
 import { ArrowUp, PhoneCall, ShieldCheck, Heart } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
@@ -61,9 +62,6 @@ export default function App() {
             id="compliancy_notification_banner"
           >
             <ShieldCheck className="w-4 h-4 text-orange-500 shrink-0" />
-            <span>
-              <strong>Registration Code: VSP/BK4/108/2026</strong> | 80G & FCRA Compliant Donations qualify for active income-tax exemptions.
-            </span>
             <button
               onClick={() => setShowNotification(false)}
               className="ml-3 font-extrabold text-orange-400 hover:text-white transition-colors cursor-pointer"
@@ -99,6 +97,7 @@ export default function App() {
               />
             )}
             {activeSection === 'contact' && <Contact />}
+            {activeSection === 'structure' && <Structure />}
           </motion.div>
         </AnimatePresence>
       </main>

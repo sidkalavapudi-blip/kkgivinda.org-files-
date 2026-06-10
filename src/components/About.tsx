@@ -159,8 +159,24 @@ export default function About() {
           </p>
 
           {/* Regulatory Credentials & Verification Status - Certified */}
-          <div className="bg-amber-50/20 border border-amber-200/50 rounded-xl p-5 mt-6 flex items-center justify-center min-h-[100px]" id="regulatory_wip_section">
-             <p className="italic text-stone-400/80 text-sm font-sans tracking-wide text-center">This section is under construction</p>
+          <div className="bg-amber-50/40 border border-amber-200/60 rounded-2xl p-5 mt-8 flex flex-col sm:flex-row items-center justify-between gap-4" id="regulatory_credentials_section">
+             <div className="flex items-center gap-3">
+               <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center text-amber-800 font-extrabold text-sm border border-amber-200 shrink-0">
+                 🛡️
+               </div>
+               <div className="text-left">
+                 <h4 className="font-sans font-extrabold text-xs text-amber-950 uppercase tracking-wider">
+                   Government Approved Non-Profit Status
+                 </h4>
+                 <p className="text-[11px] text-stone-500 font-medium leading-normal mt-0.5">
+                   Registered public charitable trust with active <strong>80G</strong> compliance guidelines for tax exemption and secure support tracking.
+                 </p>
+               </div>
+             </div>
+             <div className="flex items-center gap-1.5 bg-amber-100 text-amber-950 font-mono text-[10px] font-extrabold px-3 py-1.5 rounded-lg border border-amber-300 shadow-sm select-none whitespace-nowrap">
+               <span className="w-1.5 h-1.5 rounded-full bg-amber-600 animate-pulse shrink-0" />
+               UNDER CONSTRUCTION
+             </div>
           </div>
         </div>
 

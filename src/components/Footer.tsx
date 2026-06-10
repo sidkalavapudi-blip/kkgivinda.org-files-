@@ -27,8 +27,49 @@ export default function Footer({ onNavigate }: FooterProps) {
       <div className="absolute top-0 left-1/4 w-72 h-72 bg-orange-700/10 rounded-full blur-3xl pointer-events-none" />
       
       {/* Upper Footer Segment */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-8 relative z-10 flex items-center justify-center min-h-[300px]">
-        <p className="italic text-stone-400/80 text-xl font-serif tracking-widest text-center">Under construction</p>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-12 relative z-10">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12">
+          {/* Brand Column */}
+          <div className="md:col-span-5 flex flex-col space-y-4">
+            <span className="text-amber-300 font-serif font-extrabold text-lg tracking-wide uppercase">
+              Kalavapudi Krishnamacharyulu Trust
+            </span>
+            <p className="text-xs text-stone-300/80 leading-relaxed max-w-sm">
+              Supporting remote and neglected Hindu temples, providing free wholesome meals (Nitya Annadanam) to families, seniors, and patients, and preserving Vedic culture through educational sponsorships.
+            </p>
+          </div>
+
+          {/* Quick links */}
+          <div className="md:col-span-3 flex flex-col space-y-3.5">
+            <span className="text-orange-400 font-sans font-extrabold text-[11px] tracking-widest uppercase">
+              Navigation
+            </span>
+            <div className="flex flex-col space-y-2 text-xs font-semibold text-stone-350">
+              <a href="#about" onClick={(e) => handleLinkClick(e, 'about')} className="hover:text-amber-300 transition-colors">About Us</a>
+              <a href="#temples" onClick={(e) => handleLinkClick(e, 'temples')} className="hover:text-amber-300 transition-colors">Supported Temples</a>
+              <a href="#gallery" onClick={(e) => handleLinkClick(e, 'gallery')} className="hover:text-amber-300 transition-colors">Media Gallery</a>
+              <a href="#donate" onClick={(e) => handleLinkClick(e, 'donate')} className="hover:text-amber-300 transition-colors">Donations Portal</a>
+              <a href="#contact" onClick={(e) => handleLinkClick(e, 'contact')} className="hover:text-amber-300 transition-colors">Connect Contact</a>
+            </div>
+          </div>
+
+          {/* Special Resources */}
+          <div className="md:col-span-4 flex flex-col space-y-3.5">
+            <span className="text-orange-400 font-sans font-extrabold text-[11px] tracking-widest uppercase">
+              Resources & Maps
+            </span>
+            <div className="flex flex-col space-y-2 text-xs font-semibold text-stone-350">
+              <a href="#structure" onClick={(e) => handleLinkClick(e, 'structure')} className="text-amber-350 font-bold hover:text-amber-300 transition-colors flex items-center gap-1.5 border border-amber-900 bg-amber-950/40 p-2.5 rounded-xl max-w-xs hover:border-amber-700">
+                <Landmark className="w-4 h-4 text-orange-400" />
+                <span>Visual Website Structure Flowchart</span>
+              </a>
+              <div className="text-[10px] text-stone-400 space-y-1 bg-amber-955/30 p-2.5 rounded-lg max-w-xs mt-1 border border-amber-900/40">
+                <p>• Sec Code: <strong>VSP/BK4/108/2026</strong></p>
+                <p>• Compliance: <strong>80G Registered</strong></p>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Solid compliance panel & Legal Copyright */}

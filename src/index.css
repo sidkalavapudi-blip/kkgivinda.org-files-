@@ -41,6 +41,55 @@ body { top: 0px !important; }
   pointer-events: none;
 }
 
+/* Custom Navigation Menu and Submenu styling rules */
+.menu {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.menu > li {
+  position: relative;
+}
+
+.menu a {
+  display: flex;
+  align-items: center;
+  transition: all 0.2s ease-in-out;
+}
+
+/* Premium Navigation Custom Classes */
+.nav-floating-island {
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  background: rgba(255, 253, 246, 0.8); /* Divine Ivory Tinted */
+  border: 1px solid rgba(217, 119, 6, 0.15); /* Soft gold/amber border */
+  box-shadow: 0 8px 32px 0 rgba(120, 53, 4, 0.04);
+}
+
+.nav-floating-island-scrolled {
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  background: rgba(255, 254, 250, 0.95);
+  border: 1px solid rgba(217, 119, 6, 0.25); /* Thinner gold border gets denser */
+  box-shadow: 0 10px 40px -10px rgba(120, 53, 4, 0.1);
+}
+
+.gold-glow-hover {
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.gold-glow-hover:hover {
+  text-shadow: 0 0 8px rgba(217, 119, 6, 0.3);
+}
+
+.submenu-dashboard {
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  background: rgba(255, 255, 255, 0.99);
+  border: 1px solid rgba(217, 119, 6, 0.2);
+}
+
 @media print {
   body * {
     visibility: hidden;

@@ -37,7 +37,7 @@ export interface DonationDetails {
   phone: string;
   panNumber: string; // Crucial for 80G tax benefit calculation and compliance
   address: string;
-  nationality: 'Indian' | 'Foreign'; // Crucial for FCRA compliance check
+  nationality: 'Indian' | 'Foreign'; // Tax benefit calculation check
   amount: number;
   paymentMode: 'Net Banking' | 'UPI' | 'Card' | 'Direct Bank Transfer';
   specificCause: string;
@@ -55,7 +55,7 @@ export interface DonationReceipt {
   paymentMode: string;
   specificCause: string;
   taxBenefits80GId: string;
-  fcraRegId: string;
+  fcraRegId?: string;
   certificate80GEligible: boolean;
   trustRegNo: string;
 }

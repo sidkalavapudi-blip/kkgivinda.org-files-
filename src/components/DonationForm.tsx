@@ -9,6 +9,7 @@ import { TRUST_META, SUPPORTED_TEMPLES } from '../data';
 import { DonationDetails, DonationReceipt } from '../types';
 import { motion, AnimatePresence } from 'motion/react';
 import logoImage from '../assets/images/Logo.png.jpeg';
+import sealImage from '../assets/images/Seal.png';
 
 interface DonationFormProps {
   selectedTempleFromCard: string;
@@ -147,13 +148,13 @@ export default function DonationForm({ selectedTempleFromCard, setSelectedTemple
               donorName: formData.isAnonymous ? "ANONYMOUS DEVOTEE" : formData.donorName,
               email: formData.email,
               phone: formData.phone,
-              panNumber: formData.nationality === 'Indian' ? formData.panNumber.toUpperCase() : 'FCRA-NON-PAN',
+              panNumber: formData.panNumber.toUpperCase(),
               amount: Number(formData.amount),
               paymentMode: formData.paymentMode,
               specificCause: formData.specificCause,
               taxBenefits80GId: TRUST_META.taxCode80G,
-              fcraRegId: TRUST_META.fcraRegNo,
-              certificate80GEligible: formData.nationality === 'Indian',
+              fcraRegId: '',
+              certificate80GEligible: true,
               trustRegNo: TRUST_META.regNo
             };
 
@@ -188,17 +189,17 @@ export default function DonationForm({ selectedTempleFromCard, setSelectedTemple
   };
 
   const activeReceipt = completedReceipt || {
-    receiptNo: "SMPL-26-0000",
+    receiptNo: "SMPL-26-DRAFT",
     date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
-    donorName: "Sample Donor",
-    email: "sample@example.com",
-    phone: "91-XXXXXXXXXX",
-    panNumber: "XXXXX1234X",
-    amount: 10000,
-    paymentMode: "Mock Transaction",
-    specificCause: "General Donation",
+    donorName: (formData.isAnonymous ? "ANONYMOUS DEVOTEE" : formData.donorName.trim()) || "Sample Donor",
+    email: formData.email.trim() || "sample@example.com",
+    phone: formData.phone.trim() || "91-XXXXXXXXXX",
+    panNumber: formData.panNumber.trim().toUpperCase() || "XXXXX1234X",
+    amount: Number(formData.amount) || 10000,
+    paymentMode: formData.paymentMode || "Pending Selection",
+    specificCause: formData.specificCause || "General Donation",
     taxBenefits80GId: TRUST_META.taxCode80G,
-    fcraRegId: TRUST_META.fcraRegNo,
+    fcraRegId: '',
     certificate80GEligible: true,
     trustRegNo: TRUST_META.regNo
   };
@@ -209,6 +210,14 @@ export default function DonationForm({ selectedTempleFromCard, setSelectedTemple
       <div className="absolute inset-0 flex items-center justify-center opacity-[0.03] rotate-12 pointer-events-none select-none">
         <Flame className="w-80 h-80 text-orange-600" />
       </div>
+
+      {!completedReceipt && (
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-0 overflow-hidden">
+          <span className="text-amber-500/10 text-4xl sm:text-5xl font-extrabold tracking-widest uppercase -rotate-12 border-4 border-dashed border-amber-500/10 px-6 py-2 rounded-xl text-center">
+            Draft Preview
+          </span>
+        </div>
+      )}
 
       {/* Receipt Header with Logo */}
       <div className="border-b-2 border-amber-500 pb-4 mb-4 flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left relative">
@@ -226,7 +235,7 @@ export default function DonationForm({ selectedTempleFromCard, setSelectedTemple
             Regd 2026 under AP Endowments. Reg No: {activeReceipt.trustRegNo}
           </p>
           <p className="text-[8px] text-stone-500 font-semibold uppercase tracking-wider text-amber-900 mt-1">
-            ★ 80G & FCRA STATUTORY CLEARANCE GRANTED ★
+            ★ 80G STATUTORY CLEARANCE GRANTED ★
           </p>
         </div>
       </div>
@@ -267,24 +276,17 @@ export default function DonationForm({ selectedTempleFromCard, setSelectedTemple
         </div>
 
         {/* 80G compliance box */}
-        {activeReceipt.certificate80GEligible ? (
-          <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-950 rounded-lg text-[8px] font-sans leading-relaxed relative z-10">
-            <span className="font-bold uppercase tracking-wide block text-emerald-800 mb-0.5">80G Tax Deductible Code Eligible</span>
-            <span>Certified that this contribution qualifies for 50% income deduction for Indian Passport Holders. Approval: {activeReceipt.taxBenefits80GId}</span>
-          </div>
-        ) : (
-          <div className="p-3 bg-blue-50 border border-blue-200 text-blue-950 rounded-lg text-[8px] font-sans leading-relaxed relative z-10">
-            <span className="font-bold uppercase tracking-wide block text-blue-800 mb-0.5">FCRA Compliance Accounted</span>
-            <span>Verified international donation routed to State Bank of India New Delhi FCRA special accounts. FCRA Reg: {activeReceipt.fcraRegId}</span>
-          </div>
-        )}
+        <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-950 rounded-lg text-[8px] font-sans leading-relaxed relative z-10">
+          <span className="font-bold uppercase tracking-wide block text-emerald-800 mb-0.5">80G Tax Deductible Code Eligible</span>
+          <span>Certified that this contribution qualifies for 50% income deduction. Approval: {activeReceipt.taxBenefits80GId}</span>
+        </div>
       </div>
 
       {/* Signatures */}
       <div className="mt-8 pt-4 border-t border-dashed border-stone-200 flex justify-between items-end relative z-10">
         <div className="text-center">
           <img 
-            src={new URL('../assets/images/Seal.png', import.meta.url).href} 
+            src={sealImage} 
             alt="Official Trust Seal" 
             className="w-48 h-48 object-contain mx-auto mix-blend-multiply" 
             onError={(e) => {
@@ -300,7 +302,7 @@ export default function DonationForm({ selectedTempleFromCard, setSelectedTemple
           <span className="text-[8px] text-stone-500 block mt-1 font-sans uppercase tracking-wider font-semibold">Official Trust Seal</span>
         </div>
         <div className="text-center">
-          <span className="text-stone-700 italic block font-serif text-[11px] select-none text-right">K. Siddharth</span>
+          <span className="text-stone-700 italic block font-serif text-[11px] select-none text-right">Authorized Signatory</span>
           <span className="w-24 h-0.5 bg-stone-300 block my-1"></span>
           <span className="text-[8px] text-stone-500 uppercase tracking-wider block text-right font-sans">Authorized Trustee</span>
         </div>
@@ -348,8 +350,7 @@ export default function DonationForm({ selectedTempleFromCard, setSelectedTemple
               </h3>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              
+            <div className="max-w-2xl mx-auto">
               {/* Indian Account */}
               <div className="bg-white p-6 rounded-xl border border-amber-100 flex flex-col justify-between">
                 <div>
@@ -361,7 +362,7 @@ export default function DonationForm({ selectedTempleFromCard, setSelectedTemple
                       Work In Progress
                     </span>
                   </div>
-                  <h4 className="font-bold text-amber-950 text-sm mb-3 font-sans">
+                  <h4 className="font-bold text-amber-955 text-sm mb-3 font-sans">
                     Direct Bank Transfer Integration
                   </h4>
                   <p className="text-xs text-stone-600 leading-relaxed mb-4">
@@ -383,41 +384,6 @@ export default function DonationForm({ selectedTempleFromCard, setSelectedTemple
                   <span>Please use our secure online contribution portal below to donate via UPI or Card in the interim.</span>
                 </div>
               </div>
-
-              {/* FCRA Global Funds Account */}
-              <div className="bg-white p-6 rounded-xl border border-blue-100 flex flex-col justify-between">
-                <div>
-                  <div className="flex justify-between items-center mb-4 gap-2">
-                    <div className="inline-flex items-center space-x-1.5 text-[10px] bg-blue-50 text-blue-800 font-bold uppercase tracking-wider px-2.5 py-1 rounded-md border border-blue-100">
-                      <span>FCRA Foreign Remittance Account</span>
-                    </div>
-                    <span className="text-[10px] bg-blue-50/50 text-blue-600 font-bold border border-blue-200 uppercase tracking-wider px-2.5 py-1 rounded-md shrink-0">
-                      Work In Progress
-                    </span>
-                  </div>
-                  <h4 className="font-bold text-amber-950 text-sm mb-3 font-sans">
-                    FCRA Central Bank Routing Hub
-                  </h4>
-                  <p className="text-xs text-stone-600 leading-relaxed mb-4">
-                    Establishment of our dedicated SBI New Delhi Main Branch FCRA clearance routing account is in progress. International wire credentials will be listed upon statutory approval activation.
-                  </p>
-                  <ul className="space-y-2.5 text-xs text-stone-600 font-mono">
-                    <li className="flex justify-between border-b border-stone-100 pb-1.5">
-                      <span className="font-sans text-stone-400">FCRA Compliance:</span>
-                      <span className="font-sans font-semibold text-right text-blue-700">Application Under Review</span>
-                    </li>
-                    <li className="flex justify-between">
-                      <span className="font-sans text-stone-400">Central Bank Hub:</span>
-                      <span className="font-sans font-semibold text-right text-stone-500">Awaiting Node Setup</span>
-                    </li>
-                  </ul>
-                </div>
-                <div className="mt-6 bg-blue-50/50 p-2.5 rounded-lg border border-blue-100 text-[10px] text-blue-900 flex items-start">
-                  <Info className="w-3.5 h-3.5 mr-1.5 shrink-0 text-blue-500 mt-0.5" />
-                  <span>Our online donation gateway supports global international credit cards for overseas devotees.</span>
-                </div>
-              </div>
-
             </div>
           </div>
         </div>
@@ -465,30 +431,10 @@ export default function DonationForm({ selectedTempleFromCard, setSelectedTemple
               /* Form input fields */
               <form onSubmit={handleSubmitDonation} className="space-y-6">
                 
-                {/* Mode Selectors toggle (Indian vs Foreign) */}
-                <div className="grid grid-cols-2 gap-4">
-                  <button
-                    type="button"
-                    onClick={() => setFormData(prev => ({ ...prev, nationality: 'Indian' }))}
-                    className={`py-3 rounded-xl border font-bold text-xs uppercase tracking-wider transition-all cursor-pointer text-center ${
-                      formData.nationality === 'Indian'
-                        ? 'bg-amber-950 border-amber-950 text-white shadow'
-                        : 'border-stone-200 text-stone-600 hover:bg-stone-50'
-                    }`}
-                  >
-                    🇮🇳 Indian Citizen (INR)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setFormData(prev => ({ ...prev, nationality: 'Foreign' }))}
-                    className={`py-3 rounded-xl border font-bold text-xs uppercase tracking-wider transition-all cursor-pointer text-center ${
-                      formData.nationality === 'Foreign'
-                        ? 'bg-amber-950 border-amber-950 text-white shadow'
-                        : 'border-stone-200 text-stone-600 hover:bg-stone-50'
-                    }`}
-                  >
-                    🌐 Global Citizen (FCRA)
-                  </button>
+                {/* 80G Domestic Donation Badge */}
+                <div className="bg-amber-50 border border-amber-200/60 p-4 rounded-xl text-center">
+                  <span className="text-amber-950 font-bold block text-xs uppercase tracking-widest mb-1">Domestic Support Only</span>
+                  <span className="text-stone-600 text-xs font-semibold">All contributions qualify for Indian 80G tax clearance.</span>
                 </div>
 
                 {/* Amount section */}
@@ -536,7 +482,7 @@ export default function DonationForm({ selectedTempleFromCard, setSelectedTemple
                       name="donorName"
                       value={formData.donorName}
                       onChange={handleInputChange}
-                      placeholder="Siddharth Kalavapudi"
+                      placeholder="Srinivasa Rao"
                       className="w-full px-4 py-2 bg-stone-50 border border-stone-200 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-orange-500 text-stone-900"
                     />
                     {errors.donorName && <span className="text-[10px] text-rose-600 font-bold mt-1 block">{errors.donorName}</span>}
@@ -549,9 +495,8 @@ export default function DonationForm({ selectedTempleFromCard, setSelectedTemple
                       name="panNumber"
                       value={formData.panNumber}
                       onChange={handleInputChange}
-                      disabled={formData.nationality === 'Foreign'}
-                      placeholder={formData.nationality === 'Foreign' ? "FCRA Exempted" : "ABCDE1234F"}
-                      className={`w-full px-4 py-2 bg-stone-50 border border-stone-200 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-orange-500 uppercase text-stone-900 ${formData.nationality === 'Foreign' && 'opacity-60 cursor-not-allowed'}`}
+                      placeholder="ABCDE1234F"
+                      className="w-full px-4 py-2 bg-stone-50 border border-stone-200 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-orange-500 uppercase text-stone-900"
                     />
                     {errors.panNumber && <span className="text-[10px] text-rose-600 font-bold mt-1 block">{errors.panNumber}</span>}
                   </div>
@@ -701,32 +646,21 @@ export default function DonationForm({ selectedTempleFromCard, setSelectedTemple
               Compliance Receipt Frame
             </span>
 
-            {completedReceipt ? (
-              /* Actual beautiful Printable official receipt */
-              <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="bg-white rounded-xl shadow-2xl p-6 sm:p-8 border-2 border-amber-500 relative overflow-hidden cursor-pointer hover:shadow-amber-500/20 transition-all group"
-                id="printable_receipt_visual"
-                onClick={() => setIsPreviewExpanded(true)}
-              >
-                <div className="absolute top-2 right-2 p-1.5 bg-amber-100 text-amber-700 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity z-20">
-                  <Maximize2 className="w-4 h-4" />
-                </div>
-                {renderReceiptContent()}
-              </motion.div>
-            ) : (
-              /* Simple mock receipt empty frame */
-              <div className="h-[420px] border-2 border-dashed border-stone-300 rounded-xl flex flex-col items-center justify-center p-6 text-center text-stone-400 bg-stone-50/50">
-                <FileText className="w-12 h-12 mb-3 text-orange-500 animate-bounce" />
-                <p className="text-sm font-semibold text-stone-600">
-                  Receipt Generator Ready
-                </p>
-                <p className="text-xs mt-2 max-w-xs leading-relaxed text-stone-500">
-                  Fill in your donation details in the form on the left and click 'Sponsor' to generate, preview, and print your official 80G Tax Receipt.
-                </p>
+            {/* Actual beautiful Printable official receipt */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className={`bg-white rounded-xl shadow-2xl p-6 sm:p-8 border-2 relative overflow-hidden cursor-pointer hover:shadow-amber-500/20 transition-all group ${
+                completedReceipt ? 'border-emerald-500 shadow-emerald-500/15' : 'border-amber-500 shadow-amber-500/10'
+              }`}
+              id="printable_receipt_visual"
+              onClick={() => setIsPreviewExpanded(true)}
+            >
+              <div className="absolute top-2 right-2 p-1.5 bg-amber-100 text-amber-700 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity z-20">
+                <Maximize2 className="w-4 h-4" />
               </div>
-            )}
+              {renderReceiptContent()}
+            </motion.div>
             
             {/* Direct legal checklist */}
             <div className="mt-6 space-y-3 bg-stone-200/50 p-4 rounded-xl border border-stone-300/20 text-xs text-stone-600 leading-normal">

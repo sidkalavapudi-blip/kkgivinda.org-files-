@@ -3,8 +3,21 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
-import { Menu, X, Landmark, Compass, PhoneCall, HeartHandshake, Image as ImageIcon, BookOpen, Globe } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { 
+  Menu as HamburgerIcon, 
+  X as CloseIcon, 
+  Landmark, 
+  Compass, 
+  PhoneCall, 
+  HeartHandshake, 
+  Globe, 
+  ChevronDown, 
+  Sparkles,
+  ScrollText,
+  Image as GalleryIcon,
+  Info
+} from 'lucide-react';
 import { TRUST_META } from '../data';
 import { motion, AnimatePresence } from 'motion/react';
 import logoImage from '../assets/images/Logo.png.jpeg';
@@ -15,23 +28,43 @@ interface NavbarProps {
 }
 
 export default function Navbar({ activeSection, setActiveSection }: NavbarProps) {
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(false); // Mobile menu toggle
   const [scrolled, setScrolled] = useState(false);
-
   const [currentLang, setCurrentLang] = useState('en');
 
+  const navbarRef = useRef<HTMLDivElement>(null);
+
+  // List of flat navigation links for the Trust website
+  const NAV_LINKS = [
+    { id: 'home', label: 'Home', icon: Compass },
+    { id: 'about', label: 'About Us', icon: Info },
+    { id: 'temples', label: 'Supported Temples', icon: Landmark },
+    { id: 'gallery', label: 'Media Gallery', icon: GalleryIcon },
+    { id: 'structure', label: 'Trust Structure', icon: ScrollText },
+    { id: 'contact', label: 'Contact Us', icon: PhoneCall },
+  ];
+
+  // Detect scroll to handle styling of sticky navbar
   useEffect(() => {
     const handleScroll = () => {
-      if (window.scrollY > 40) {
-        setScrolled(true);
-      } else {
-        setScrolled(false);
-      }
+      setScrolled(window.scrollY > 45);
     };
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // Listen to mouse clicks outside to close mobile drawer
+  useEffect(() => {
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (navbarRef.current && !navbarRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, []);
+
+  // Sync translation language state from standard googtrans cookies
   useEffect(() => {
     const match = document.cookie.match(/googtrans=\/en\/([a-zA-Z-]+)/);
     if (match && match[1]) {
@@ -39,8 +72,8 @@ export default function Navbar({ activeSection, setActiveSection }: NavbarProps)
     }
   }, []);
 
+  // Google Translate script initialization
   useEffect(() => {
-    // Google Translate script initialization
     if (!(window as any).googleTranslateElementInit) {
       (window as any).googleTranslateElementInit = () => {
         if ((window as any).google && (window as any).google.translate) {
@@ -59,16 +92,29 @@ export default function Navbar({ activeSection, setActiveSection }: NavbarProps)
     }
   }, []);
 
+  // Triggers the Google Translate dropdown change event
   const handleLanguageChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const lang = e.target.value;
     setCurrentLang(lang);
     
+    try {
+      if (lang === 'en') {
+        document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+        document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=" + window.location.hostname;
+        document.cookie = "googtrans=/en/en; path=/;";
+      } else {
+        document.cookie = "googtrans=/en/" + lang + "; path=/;";
+        document.cookie = "googtrans=/en/" + lang + "; path=/; domain=" + window.location.hostname;
+      }
+    } catch (err) {
+      console.warn("Failed to set language cookie:", err);
+    }
+
     const triggerTranslate = () => {
       const selectElement = document.querySelector('.goog-te-combo') as HTMLSelectElement;
       if (!selectElement) return;
 
       let valueToSet = lang;
-      // If english is selected but no 'en' option, try empty string to reset
       if (lang === 'en') {
         let hasEn = false;
         for (let i = 0; i < selectElement.options.length; i++) {
@@ -81,245 +127,264 @@ export default function Navbar({ activeSection, setActiveSection }: NavbarProps)
       selectElement.dispatchEvent(new Event('change', { bubbles: true, cancelable: true }));
     };
 
-    // Try immediately
     triggerTranslate();
-    
-    // Try again after a short delay in case the widget is lazy loading the DOM change
     setTimeout(triggerTranslate, 300);
   };
 
-  const navItems = [
-    { id: 'home', label: 'Home', icon: Compass },
-    { id: 'about', label: 'About Us', icon: BookOpen },
-    { id: 'temples', label: 'Temples', icon: Landmark },
-    { id: 'gallery', label: 'Gallery', icon: ImageIcon },
-    { id: 'donate', label: 'Donations', icon: HeartHandshake },
-    { id: 'contact', label: 'Contact', icon: PhoneCall },
-  ];
-
+  // Navigations click router with offsetting
   const handleNavClick = (id: string) => {
     setActiveSection(id);
     setIsOpen(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    
+    const targetEl = document.getElementById(id);
+    if (targetEl) {
+      const yOffset = -110; // offset spacer for sticky navbar
+      const y = targetEl.getBoundingClientRect().top + window.scrollY + yOffset;
+      window.scrollTo({ top: y, behavior: 'smooth' });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
   return (
-    <>
+    <div ref={navbarRef}>
+      {/* 
+        ========================================================================
+        DESKTOP VIEW - STICKY COMPACT TOP NAVBAR (Royal Kumkum Red theme)
+        ========================================================================
+      */}
       <nav
         id="app_navbar"
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          scrolled
-            ? 'bg-amber-50/98 backdrop-blur-lg shadow-lg border-b border-amber-200'
-            : 'bg-gradient-to-b from-amber-50/95 via-amber-50/80 to-amber-50/10 backdrop-blur-xs'
+        className={`fixed z-50 left-4 right-4 max-w-7xl mx-auto rounded-l-2xl rounded-r-2xl md:rounded-[20px] transition-all duration-500 ease-out bg-[#7A0C16] text-white border-b border-amber-500/30 shadow-2xl ${
+          scrolled ? 'top-2 py-1.5' : 'top-4 md:top-6 py-2.5 md:py-3.5'
         }`}
       >
-        <div className={`w-full max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 transition-all duration-300 ${scrolled ? 'py-1 sm:py-2' : 'py-3 sm:py-4'}`}>
-          <div className="flex justify-between items-center gap-4 sm:gap-6 lg:gap-8 h-auto min-h-[5rem] w-full">
-            {/* Logo and Brand Title */}
+        <div className="w-full mx-auto px-4 lg:px-6">
+          <div className="flex justify-between items-center h-14 md:h-16 w-full gap-4">
+            
+            {/* Logo and Brand Title (Left aligned & overlap resistant) */}
             <div
-              className="flex items-center gap-3 sm:gap-4 lg:gap-5 cursor-pointer group shrink-0"
+              className="flex items-center gap-3 cursor-pointer group shrink-0 notranslate select-none max-w-[50%] md:max-w-[40%] xl:max-w-[35%]"
+              translate="no"
               onClick={() => handleNavClick('home')}
               id="brand_logo_section"
             >
               <img
                 src={logoImage}
-                alt="Trust Logo"
-                className="w-auto h-12 sm:h-14 lg:h-16 xl:h-20 object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-300"
+                alt="Prof. K. Krishnamacharyulu Trust Logo"
+                className="w-auto h-11 md:h-13 xl:h-14 object-contain rounded-lg border border-amber-400/20 group-hover:scale-103 transition-transform duration-300 shrink-0"
                 referrerPolicy="no-referrer"
               />
-              <div className="flex flex-col">
-                <span className="text-amber-950 font-serif font-bold text-[10px] sm:text-xs lg:text-base xl:text-lg tracking-wide leading-tight line-clamp-2 max-w-[140px] sm:max-w-[200px] lg:max-w-xs xl:max-w-md">
-                  Kalavapudi Krishnamacharyulu
+              <div className="flex flex-col min-w-0">
+                <span className="text-amber-100 font-serif font-black text-[10px] md:text-xs xl:text-sm tracking-wide leading-tight whitespace-nowrap overflow-hidden text-ellipsis block">
+                  Prof. K. Krishnamacharyulu
                 </span>
-                <span className="text-orange-700 font-sans text-[7px] sm:text-[8px] lg:text-[10px] xl:text-[11px] font-extrabold tracking-widest uppercase mt-0.5 max-w-[140px] sm:max-w-none line-clamp-2 sm:line-clamp-none">
-                  Memorial Charitable and Dharma Trust
+                <span className="text-amber-400 font-sans text-[7px] md:text-[9px] font-extrabold tracking-widest uppercase mt-0.5 whitespace-nowrap overflow-hidden text-ellipsis block font-mono">
+                  Memorial Charitable & Dharma Trust
                 </span>
               </div>
             </div>
 
-            {/* Desktop Navigation Links */}
-            <div className="hidden xl:flex items-center gap-4" id="desktop_nav_links">
-              {navItems.map((item) => {
-                const IconComponent = item.icon;
-                const isActive = activeSection === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    id={`nav_btn_${item.id}`}
-                    onClick={() => handleNavClick(item.id)}
-                    className={`relative px-4 py-2.5 rounded-lg text-sm font-semibold tracking-wide transition-colors duration-200 flex items-center space-x-2 cursor-pointer shrink-0 ${
-                      isActive
-                        ? 'text-orange-700 font-extrabold bg-amber-100/50'
-                        : 'text-amber-950/90 hover:text-orange-600 hover:bg-amber-100/30'
-                    }`}
-                  >
-                    <IconComponent className="w-4 h-4" />
-                    <span>{item.label}</span>
-                    {isActive && (
-                      <motion.div
-                        layoutId="activeNavIndicator"
-                        className="absolute bottom-0 left-2 right-2 h-0.5 bg-gradient-to-r from-orange-600 to-yellow-500 rounded-full"
-                        transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                      />
-                    )}
-                  </button>
-                );
-              })}
+            {/* Desktop Center Menu Links */}
+            <div className="hidden xl:flex flex-1 justify-center">
+              <ul className="flex items-center gap-1 font-sans">
+                {NAV_LINKS.map((link) => {
+                  const isActive = activeSection === link.id;
+                  return (
+                    <li key={link.id} className="relative">
+                      <button
+                        onClick={() => handleNavClick(link.id)}
+                        className={`relative px-3 py-2 hover:bg-[#911622] rounded-lg text-xs font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer flex items-center space-x-1 whitespace-nowrap ${
+                          isActive ? 'text-yellow-300 font-extrabold bg-[#911622]/45' : 'text-stone-100'
+                        }`}
+                      >
+                        <span>{link.label}</span>
+                        {isActive && (
+                          <motion.div
+                            layoutId="activeNavIndicatorDot"
+                            className="absolute bottom-0 left-3 right-3 h-0.5 bg-yellow-400 rounded-full"
+                            transition={{ type: 'spring', stiffness: 380, damping: 28 }}
+                          />
+                        )}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
 
-              <div className="flex items-center shrink-0 bg-white/50 backdrop-blur-sm border border-amber-200/50 rounded-full px-3 py-1 hover:bg-white/80 hover:border-orange-300 transition-all duration-200 notranslate" translate="no">
-                <Globe className="w-4 h-4 mr-2 text-orange-500" />
+            {/* Desktop Badges, Language Selector & CTA Button */}
+            <div className="hidden xl:flex items-center gap-3 shrink-0">
+              {/* Compliance Indicator Badge */}
+              <div className="flex items-center space-x-1.5 text-[9px] font-sans font-black text-emerald-400 tracking-wider bg-emerald-500/10 border border-emerald-500/30 px-3 py-1.5 rounded-full notranslate select-none" translate="no">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>80G ACTIVE</span>
+              </div>
+
+              {/* Language Selector Dropdown */}
+              <div className="relative flex items-center bg-red-950/40 border border-amber-500/20 rounded-full pl-2.5 pr-7 py-1.5 hover:bg-stone-900/10 hover:border-amber-400/50 transition-all duration-200 notranslate text-xs select-none" translate="no">
+                <Globe className="w-3.5 h-3.5 mr-1 text-amber-400" />
                 <select
-                  className="bg-transparent font-medium text-sm text-amber-950/90 cursor-pointer outline-none focus:ring-0 appearance-none pr-4"
+                  className="bg-[#7A0C16] font-bold text-[11px] text-white cursor-pointer outline-none focus:ring-0 appearance-none pr-0.5 border-none"
                   aria-label="Select Language"
                   onChange={handleLanguageChange}
                   value={currentLang}
                 >
-                  <option value="en">English</option>
-                  <option value="hi">हिन्दी (Hindi)</option>
-                  <option value="te">తెలుగు (Telugu)</option>
-                  <option value="or">ଓଡ଼ିଆ (Oriya)</option>
-                  <option value="ta">தமிழ் (Tamil)</option>
-                  <option value="kn">ಕನ್ನಡ (Kannada)</option>
-                  <option value="ml">മലയാളം (Malayalam)</option>
+                  <option value="en" className="bg-[#7A0C16] text-white">EN</option>
+                  <option value="hi" className="bg-[#7A0C16] text-white">हिन्दी</option>
+                  <option value="te" className="bg-[#7A0C16] text-white">తెలుగు</option>
+                  <option value="or" className="bg-[#7A0C16] text-white">ଓଡ଼ିଆ</option>
+                  <option value="ta" className="bg-[#7A0C16] text-white">தமிழ்</option>
+                  <option value="kn" className="bg-[#7A0C16] text-white">ಕನ್ನಡ</option>
+                  <option value="ml" className="bg-[#7A0C16] text-white">മലയാളം</option>
                 </select>
+                <ChevronDown className="w-3 h-3 text-amber-400 absolute right-2 pointer-events-none" />
               </div>
 
+              {/* CTA Donate Now Trigger Button */}
               <button
                 id="cta_nav_donate"
                 onClick={() => handleNavClick('donate')}
-                className="px-6 py-3 text-sm font-bold uppercase tracking-wider rounded-xl bg-gradient-to-r from-orange-600 to-amber-500 text-white shadow-md hover:shadow-lg hover:from-orange-700 hover:to-amber-600 transition-all cursor-pointer flex items-center space-x-1.5 shrink-0"
+                className="relative overflow-hidden px-5 py-2.5 rounded-xl bg-gradient-to-r from-orange-600 to-amber-500 text-white font-extrabold uppercase tracking-widest text-[9px] shadow-sm border border-amber-450/20 hover:border-amber-400/50 hover:shadow-lg hover:shadow-amber-500/20 hover:-translate-y-0.5 transition-all duration-300 cursor-pointer flex items-center gap-1.5"
               >
-                <HeartHandshake className="w-4.5 h-4.5" />
+                <HeartHandshake className="w-3.5 h-3.5 text-yellow-300" />
                 <span>Donate Now</span>
               </button>
             </div>
 
-            {/* Right Compliance Tag on desktop */}
-            <div className="hidden xl:flex items-center space-x-2 text-xs bg-amber-100/90 border border-amber-300 px-3.5 py-1.5 rounded-full text-amber-950 font-bold shrink-0">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span>80G & FCRA Compliant</span>
-            </div>
-
-            {/* Mobile menu button */}
-            <div className="flex xl:hidden items-center">
+            {/* Mobile/Tablet Hamburger Toggle */}
+            <div className="flex xl:hidden items-center shrink-0">
               <button
                 id="mobile_menu_toggle"
                 onClick={() => setIsOpen(!isOpen)}
-                className="text-amber-950 p-2 rounded-md hover:bg-amber-100 focus:outline-none focus:ring-2 focus:ring-orange-500"
-                aria-label="Toggle menu"
+                className="text-stone-100 p-2.5 rounded-xl hover:bg-[#911622] hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-amber-400 cursor-pointer min-w-[44px] min-h-[44px] flex items-center justify-center"
+                aria-label="Toggle navigation menu"
               >
-                {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+                {isOpen ? <CloseIcon className="h-6 w-6 text-amber-400" /> : <HamburgerIcon className="h-6 w-6 text-amber-400" />}
               </button>
             </div>
+
           </div>
         </div>
-
-
       </nav>
 
-      {/* Mobile Drawer */}
+      {/* 
+        ========================================================================
+        MOBILE DRAWERS & NAVIGATION LINKS (Slide out vertical list - Royal Kumkum)
+        ========================================================================
+      */}
       <AnimatePresence>
         {isOpen && (
           <>
-            {/* Overlay */}
+            {/* Backdrop Overlay */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 0.5 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsOpen(false)}
-              className="fixed inset-0 bg-black z-40 lg:hidden"
+              className="fixed inset-0 bg-stone-950/70 backdrop-blur-xs z-40 xl:hidden"
             />
 
-            {/* Drawer Menu */}
+            {/* Sliding Panel */}
             <motion.div
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
-              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="fixed right-0 top-0 bottom-0 w-72 bg-amber-50 shadow-2xl z-50 lg:hidden border-l border-amber-100 flex flex-col justify-between"
+              transition={{ type: 'spring', damping: 26, stiffness: 220 }}
+              className="fixed right-0 top-0 bottom-0 w-80 sm:w-96 bg-[#7A0C16] border-l border-amber-500/25 shadow-2xl z-50 xl:hidden flex flex-col justify-between"
               id="mobile_nav_drawer"
             >
-              <div className="px-5 pt-5 pb-6">
-                <div className="flex items-center justify-between mb-6">
-                  <div className="flex items-center space-x-2">
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-orange-600 to-amber-500 flex items-center justify-center text-white font-bold text-sm">
-                      <span className="font-serif">KK</span>
+              {/* Drawer Scrollable Area */}
+              <div className="flex-1 overflow-y-auto px-5 py-6">
+                
+                {/* Header inside drawer */}
+                <div className="flex items-center justify-between border-b border-amber-500/20 pb-4 mb-6">
+                  <div className="flex items-center space-x-2.5">
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-orange-600 to-amber-500 flex items-center justify-center text-white font-bold text-[11px] select-none">
+                      <span className="font-serif font-black">KK</span>
                     </div>
-                    <span className="font-serif font-bold text-xs text-amber-900 uppercase tracking-widest">
+                    <span className="font-serif font-extrabold text-[10px] text-amber-100 tracking-wider uppercase">
                       KK Memorial Trust
                     </span>
                   </div>
+                  
                   <button
                     id="close_mobile_menu"
                     onClick={() => setIsOpen(false)}
-                    className="p-1 rounded-full text-amber-950 hover:bg-amber-100"
+                    className="p-2 rounded-full text-stone-300 hover:text-white hover:bg-[#911622] transition-colors cursor-pointer min-w-[44px] min-h-[44px] flex items-center justify-center"
+                    aria-label="Close menu"
                   >
-                    <X className="h-5 w-5" />
+                    <CloseIcon className="h-5 w-5" />
                   </button>
                 </div>
 
-                <div className="space-y-1" id="mobile_drawer_items">
-                  {navItems.map((item) => {
-                    const IconComponent = item.icon;
-                    const isActive = activeSection === item.id;
+                {/* Flat Navigation Drawer Items */}
+                <nav className="space-y-1.5 mt-2" id="mobile_drawer_items">
+                  {NAV_LINKS.map((link) => {
+                    const isActive = activeSection === link.id;
+                    const IconComp = link.icon;
                     return (
-                      <button
-                        key={item.id}
-                        id={`mobile_nav_btn_${item.id}`}
-                        onClick={() => handleNavClick(item.id)}
-                        className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
-                          isActive
-                            ? 'bg-orange-50 text-orange-700 border-l-4 border-orange-600 font-semibold'
-                            : 'text-amber-950/80 hover:bg-amber-100/50 hover:text-orange-600'
-                        }`}
-                      >
-                        <IconComponent className="w-4 h-4 text-orange-500" />
-                        <span>{item.label}</span>
-                      </button>
+                      <div key={link.id} className="py-0.5">
+                        <button
+                          onClick={() => handleNavClick(link.id)}
+                          className={`w-full min-h-[44px] px-4 rounded-xl flex items-center space-x-3 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                            isActive
+                              ? 'bg-[#911622] text-yellow-300 border-l-4 border-amber-400'
+                              : 'text-stone-100 hover:bg-[#911622]/60 hover:text-white'
+                          }`}
+                        >
+                          <IconComp className="w-4 h-4 text-amber-400 shrink-0" />
+                          <span>{link.label}</span>
+                        </button>
+                      </div>
                     );
                   })}
-                  
-                  <div className="px-4 py-3 mt-2 mx-4 border border-amber-200/50 bg-white/50 backdrop-blur-sm rounded-xl flex items-center space-x-3 hover:bg-white/80 transition-all duration-200 notranslate" translate="no">
-                    <Globe className="w-5 h-5 text-orange-500" />
+
+                  {/* Language Switching Dropdown for mobile */}
+                  <div className="relative px-4 py-3 bg-[#911622] border border-amber-500/20 rounded-xl flex items-center space-x-3 hover:bg-[#911622]/85 transition-all duration-200 notranslate mt-4 select-none" translate="no">
+                    <Globe className="w-5 h-5 text-amber-400 shrink-0" />
                     <select
-                      className="w-full bg-transparent text-amber-950/90 text-sm font-medium focus:outline-none cursor-pointer appearance-none"
-                       aria-label="Select Language"
-                       onChange={handleLanguageChange}
-                       value={currentLang}
+                      className="w-full bg-transparent text-white text-xs font-bold focus:outline-none cursor-pointer appearance-none pr-8 border-none"
+                      aria-label="Select Language"
+                      onChange={handleLanguageChange}
+                      value={currentLang}
                     >
-                      <option value="en">English</option>
-                      <option value="hi">हिन्दी (Hindi)</option>
-                      <option value="te">తెలుగు (Telugu)</option>
-                      <option value="or">ଓଡ଼ିଆ (Oriya)</option>
-                      <option value="ta">தமிழ் (Tamil)</option>
-                      <option value="kn">ಕನ್ನಡ (Kannada)</option>
-                      <option value="ml">മലയാളം (Malayalam)</option>
+                      <option value="en" className="bg-[#7A0C16] text-white">English (EN)</option>
+                      <option value="hi" className="bg-[#7A0C16] text-white">हिन्दी (Hindi)</option>
+                      <option value="te" className="bg-[#7A0C16] text-white">తెలుగు (Telugu)</option>
+                      <option value="or" className="bg-[#7A0C16] text-white">ଓଡ଼ିଆ (Oriya)</option>
+                      <option value="ta" className="bg-[#7A0C16] text-white">தமிழ் (Tamil)</option>
+                      <option value="kn" className="bg-[#7A0C16] text-white">ಕನ್ನಡ (Kannada)</option>
+                      <option value="ml" className="bg-[#7A0C16] text-white">മലയാളം (Malayalam)</option>
                     </select>
+                    <ChevronDown className="w-5 h-5 text-amber-400 absolute right-4 pointer-events-none" />
                   </div>
-                </div>
+
+                </nav>
               </div>
 
-              {/* Drawer Footer / Trust Compliance details */}
-              <div className="p-4 bg-amber-100/50 border-t border-amber-200/50 text-center">
-                <p className="text-[10px] text-amber-900 font-bold mb-2">
+              {/* Secure Trust Drawer Footer */}
+              <div className="p-4 bg-[#5E050D] border-t border-amber-500/20 text-center select-none">
+                <p className="text-[10px] text-amber-150 font-bold mb-2">
                   Reg No: {TRUST_META.regNo}
                 </p>
-                <div className="flex justify-center items-center space-x-1.5 text-[9px] text-orange-700 font-bold uppercase tracking-wider bg-orange-100/60 px-3 py-1 rounded-full w-fit mx-auto mb-3">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                  <span>80G & FCRA Registrations Active</span>
+                <div className="flex justify-center items-center space-x-1.5 text-[9px] text-emerald-400 font-black uppercase tracking-wider bg-emerald-550/10 border border-emerald-500/20 px-3 py-1.5 rounded-full w-fit mx-auto mb-3">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                  <span>80G Active Welfare</span>
                 </div>
                 <button
                   id="mobile_drawer_donate_btn"
                   onClick={() => handleNavClick('donate')}
-                  className="w-full py-2.5 rounded-lg bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs uppercase tracking-wider shadow-md transition-colors cursor-pointer"
+                  className="w-full min-h-[44px] rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-extrabold text-xs uppercase tracking-widest shadow-md transition-colors cursor-pointer"
                 >
                   Donate Securely
                 </button>
               </div>
+
             </motion.div>
           </>
         )}
       </AnimatePresence>
-    </>
+    </div>
   );
 }
