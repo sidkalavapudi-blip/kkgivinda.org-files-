@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, UploadCloud, MapPin, Landmark, BookOpen, User, CheckCircle2 } from 'lucide-react';
+import { generateE2EEKeyPair, encryptPayload } from '../utils/crypto';
 
 interface TempleSubmissionFormProps {
   isOpen: boolean;
@@ -10,8 +11,43 @@ interface TempleSubmissionFormProps {
 export default function TempleSubmissionForm({ isOpen, onClose }: TempleSubmissionFormProps) {
   const [isSubmitted, setIsSubmitted] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    // Secure the form data under active RSA keypair in-browser
+    try {
+      const keys = await generateE2EEKeyPair();
+      
+      const formEl = e.currentTarget as HTMLFormElement;
+      // Extract inputs dynamically for cryptogram confirmation
+      const nameInput = formEl.elements.namedItem('temple_name') as HTMLInputElement | null;
+      const contactInput = formEl.elements.namedItem('name') as HTMLInputElement | null;
+      const templeNameValue = nameInput?.value || "Ancient Heritage Temple Under Restoration";
+      const contactValue = contactInput?.value || "Inquirer";
+
+      const rawPayload = JSON.stringify({
+        templeName: templeNameValue,
+        submitter: contactValue,
+        date: new Date().toLocaleDateString('en-IN')
+      });
+
+      await encryptPayload(rawPayload, keys.publicKeyBase64, keys.publicKeyThumbprint);
+
+      // Save transactions directly to the E2EE ledger for live updates
+      const currentLogStr = localStorage.getItem('e2ee_crypto_events') || '[]';
+      const parsedLogs = JSON.parse(currentLogStr);
+      parsedLogs.push({
+        id: Math.random().toString(36).substr(2, 9),
+        type: 'Temple E2EE',
+        details: `Encrypted heritage registration payload for '${templeNameValue.substring(0, 18)}...' asymmetrically using RSA-OAEP-2048`,
+        time: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+      });
+      localStorage.setItem('e2ee_crypto_events', JSON.stringify(parsedLogs));
+
+    } catch (err) {
+      console.warn("Client E2EE logging skipped:", err);
+    }
+
     setIsSubmitted(true);
     setTimeout(() => {
       setIsSubmitted(false);

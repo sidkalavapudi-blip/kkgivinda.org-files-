@@ -4,9 +4,8 @@
  */
 
 import React, { useState } from 'react';
-import { Landmark, Compass, HeartHandshake, CheckCircle2, TrendingUp, Sparkles, PlusCircle } from 'lucide-react';
+import { Landmark, HeartHandshake, TrendingUp, Sparkles, PlusCircle } from 'lucide-react';
 import { motion } from 'motion/react';
-import { SUPPORTED_TEMPLES } from '../data';
 import TempleSubmissionForm from './TempleSubmissionForm';
 
 interface TemplesProps {
@@ -22,9 +21,13 @@ export default function Temples({ onSelectTemple }: TemplesProps) {
         
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-16" id="temples_header">
-          <span className="text-xs font-bold text-orange-600 uppercase tracking-widest bg-orange-100/60 px-3 py-1 rounded-full border border-orange-200/50">
-            Local Heritage Restoration
-          </span>
+          <div className="inline-flex items-center gap-2 bg-amber-50 border border-amber-200/80 px-4 py-1.5 rounded-full mb-4 shadow-xs">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-500 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-600"></span>
+            </span>
+            <span className="text-[10px] text-amber-900 font-bold uppercase tracking-wider">Portal Under Construction</span>
+          </div>
           <h2 className="mt-3 font-serif text-3xl sm:text-4xl font-semibold text-amber-950 tracking-wide">
             Temples Requiring Immediate Care
           </h2>
@@ -54,7 +57,7 @@ export default function Temples({ onSelectTemple }: TemplesProps) {
               onClick={() => onSelectTemple('General Temple Restoration')}
               className="px-6 py-3 bg-gradient-to-r from-orange-600 to-amber-500 hover:from-orange-700 hover:to-amber-600 text-white rounded-xl text-xs font-bold uppercase tracking-wider shadow-md hover:shadow-lg transition-all cursor-pointer inline-flex items-center gap-2"
             >
-              <HeartHandshake className="w-4 h-4" />
+              <HeartHandshake className="w-4.5 h-4.5" />
               <span>Contribute to General Ledger Meanwhile</span>
             </button>
           </div>
@@ -82,7 +85,7 @@ export default function Temples({ onSelectTemple }: TemplesProps) {
             onClick={() => setIsSubmissionModalOpen(true)}
             className="px-6 py-3 bg-gradient-to-r from-orange-600 to-amber-500 hover:from-orange-700 hover:to-amber-600 text-white rounded-xl text-xs font-bold uppercase tracking-wider shadow-md hover:shadow-lg transition-all cursor-pointer inline-flex items-center gap-2"
           >
-            <PlusCircle className="w-4 h-4" />
+            <PlusCircle className="w-4.5 h-4.5" />
             <span>Submit a Temple for Assessment</span>
           </button>
         </motion.div>

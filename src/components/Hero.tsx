@@ -7,7 +7,6 @@ import React, { useState } from 'react';
 import { ShieldCheck, HeartHandshake, HelpCircle, ArrowRight, Landmark, X } from 'lucide-react';
 import { TRUST_META, MISSION_VISION } from '../data';
 import { motion, AnimatePresence } from 'motion/react';
-import TrustImpact from './TrustImpact';
 import templeHeroBanner from '../assets/images/gopuram_sunrise_hero_1781100969577.png';
 
 interface HeroProps {
@@ -15,7 +14,6 @@ interface HeroProps {
 }
 
 export default function Hero({ onNavigate }: HeroProps) {
-  const [showHeroBanner, setShowHeroBanner] = useState(true);
 
   return (
     <div id="home" className="relative overflow-hidden bg-amber-50">
@@ -38,44 +36,8 @@ export default function Hero({ onNavigate }: HeroProps) {
           </span>
         </div>
         
-        {/* Top Digital Archive Greeting Notice Banner */}
-        <AnimatePresence>
-          {showHeroBanner && (
-            <motion.div
-              initial={{ opacity: 0, height: 0, y: -10 }}
-              animate={{ opacity: 1, height: 'auto', y: 0 }}
-              exit={{ opacity: 0, height: 0, y: -10 }}
-              className="w-full bg-amber-100/60 border border-amber-300/40 rounded-2xl p-4 mb-6 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xs relative overflow-hidden"
-              id="website_under_construction_top_banner"
-            >
-              <div className="flex items-start gap-3">
-                <span className="relative flex h-2 w-2 shrink-0 mt-1.5">
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-600"></span>
-                </span>
-                <div className="text-left text-xs sm:text-sm">
-                  <p className="font-serif font-black text-amber-950 uppercase tracking-widest">Trust Digital Portal Active</p>
-                  <p className="text-stone-600 text-xs mt-0.5 leading-relaxed">
-                    Welcome to the official legal portal of K. Krishnamacharyulu Trust. Review our visual restorations, temple restoration ledgers, and try our automated 80G billing desk.
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3 shrink-0">
-                <span className="text-[10px] font-mono font-bold uppercase bg-orange-100 text-orange-850 px-2.5 py-1 rounded-md border border-orange-200">
-                  Archival Phase 1 Online
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setShowHeroBanner(false)}
-                  className="p-1 text-stone-400 hover:text-stone-750 hover:bg-stone-100/50 cursor-pointer rounded-full transition-colors"
-                  aria-label="Dismiss greeting"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
 
+        
         {/* Banner with Saffron/Gold Background Overlay */}
         <div className="relative w-full rounded-2xl overflow-hidden shadow-2xl border-2 border-amber-200/50 min-h-[480px] lg:min-h-[520px] flex flex-col justify-end p-6 sm:p-10 lg:p-12 mb-12 group">
           
@@ -219,9 +181,6 @@ export default function Hero({ onNavigate }: HeroProps) {
           </motion.div>
 
         </div>
-
-        {/* Dynamic Recharts Impact Dashboard Section */}
-        <TrustImpact />
 
       </div>
     </div>

@@ -322,11 +322,12 @@ export default function DonationForm({ selectedTempleFromCard, setSelectedTemple
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-16" id="donate_header">
           {/* Trust Compliance Status */}
-          <div className="inline-flex items-center gap-2 bg-emerald-50 border border-emerald-200/80 px-4 py-1.5 rounded-full mb-4 shadow-xs">
+          <div className="inline-flex items-center gap-2 bg-amber-50 border border-amber-200/80 px-4 py-1.5 rounded-full mb-4 shadow-xs">
             <span className="relative flex h-2 w-2">
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-500 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-600"></span>
             </span>
-            <span className="text-[10px] text-emerald-950 font-bold uppercase tracking-wider">Trust Donation Portal Certified & Active</span>
+            <span className="text-[10px] text-amber-900 font-bold uppercase tracking-wider">Portal Under Construction</span>
           </div>
 
           <span className="text-xs font-bold text-orange-600 uppercase tracking-widest block mb-1">

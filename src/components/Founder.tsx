@@ -42,7 +42,7 @@ export default function Founder() {
           </p>
           
           <p className="text-stone-650 text-xs sm:text-sm leading-relaxed italic border-t border-amber-200/50 pt-4 font-medium max-w-lg mx-auto">
-            "A distinguished structural engineer, UNESCO educator, and legendary professor at Andhra University College of Engineering (AUCE), Visakhapatnam. His visionary leadership laid the literal and academic foundations for generations of engineering excellence."
+            "A distinguished structural engineer, UNESCO Advisor, and legendary professor at Andhra University College of Engineering (AUCE), Visakhapatnam. His visionary leadership laid the literal and academic foundations for generations of engineering excellence."
           </p>
         </div>
       </div>

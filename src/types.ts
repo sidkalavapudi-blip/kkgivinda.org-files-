@@ -67,4 +67,11 @@ export interface ContactInquiry {
   subject: string;
   message: string;
   timestamp: string;
+  isEncrypted?: boolean;
+  encryptedPayload?: {
+    encryptedDataHex: string;
+    ivHex: string;
+    encryptedAesKeyHex: string;
+    publicKeyThumbprint: string;
+  };
 }

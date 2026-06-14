@@ -8,15 +8,15 @@ import { Facebook, Twitter, Youtube, Shield, Award, Landmark, ExternalLink, Mail
 import { TRUST_META } from '../data';
 
 interface FooterProps {
-  onNavigate: (sectionId: string) => void;
+  onNavigate: (sectionId: string, subSectionId?: string) => void;
 }
 
 export default function Footer({ onNavigate }: FooterProps) {
   const currentYear = new Date().getFullYear();
 
-  const handleLinkClick = (e: React.MouseEvent, id: string) => {
+  const handleLinkClick = (e: React.MouseEvent, id: string, subId: string = '') => {
     e.preventDefault();
-    onNavigate(id);
+    onNavigate(id, subId);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -42,38 +42,40 @@ export default function Footer({ onNavigate }: FooterProps) {
           {/* Quick links */}
           <div className="md:col-span-3 flex flex-col space-y-3.5">
             <span className="text-orange-400 font-sans font-extrabold text-[11px] tracking-widest uppercase">
-              Navigation
+              Program Pages
             </span>
             <div className="flex flex-col space-y-2 text-xs font-semibold text-stone-350">
-              <a href="#about" onClick={(e) => handleLinkClick(e, 'about')} className="hover:text-amber-300 transition-colors">About Us</a>
+              <a href="#about" onClick={(e) => handleLinkClick(e, 'about')} className="hover:text-amber-300 transition-colors">About Us Overview</a>
               <a href="#temples" onClick={(e) => handleLinkClick(e, 'temples')} className="hover:text-amber-300 transition-colors">Supported Temples</a>
-              <a href="#gallery" onClick={(e) => handleLinkClick(e, 'gallery')} className="hover:text-amber-300 transition-colors">Media Gallery</a>
-              <a href="#donate" onClick={(e) => handleLinkClick(e, 'donate')} className="hover:text-amber-300 transition-colors">Donations Portal</a>
-              <a href="#contact" onClick={(e) => handleLinkClick(e, 'contact')} className="hover:text-amber-300 transition-colors">Connect Contact</a>
+              <a href="#gallery" onClick={(e) => handleLinkClick(e, 'gallery')} className="hover:text-amber-300 transition-colors">Media Gallery Portfolio</a>
+              <a href="#donate" onClick={(e) => handleLinkClick(e, 'donate')} className="hover:text-amber-300 transition-colors">Secure Donation Portal</a>
+              <a href="#contact" onClick={(e) => handleLinkClick(e, 'contact')} className="hover:text-amber-300 transition-colors">Office & Contact Coordinates</a>
             </div>
           </div>
 
-          {/* Special Resources */}
+          {/* Special Resources (Secondary Footer Menu) */}
           <div className="md:col-span-4 flex flex-col space-y-3.5">
             <span className="text-orange-400 font-sans font-extrabold text-[11px] tracking-widest uppercase">
-              Resources & Maps
+              Welfare & Resources
             </span>
             <div className="flex flex-col space-y-2 text-xs font-semibold text-stone-350">
-              <a href="#structure" onClick={(e) => handleLinkClick(e, 'structure')} className="text-amber-350 font-bold hover:text-amber-300 transition-colors flex items-center gap-1.5 border border-amber-900 bg-amber-950/40 p-2.5 rounded-xl max-w-xs hover:border-amber-700">
+              <a href="#resources" onClick={(e) => handleLinkClick(e, 'resources', 'news')} className="hover:text-amber-300 transition-colors">• News & Announcements</a>
+              <a href="#resources" onClick={(e) => handleLinkClick(e, 'resources', 'blog')} className="hover:text-amber-300 transition-colors">• Heritage Blogs & Articles</a>
+              <a href="#resources" onClick={(e) => handleLinkClick(e, 'resources', 'docs')} className="hover:text-amber-300 transition-colors">• Legal Documents & Audits</a>
+              <a href="#contact" onClick={(e) => handleLinkClick(e, 'contact', 'volunteer')} className="hover:text-amber-300 transition-colors">• Volunteer Registration Portal</a>
+              <a href="#contact" onClick={(e) => handleLinkClick(e, 'contact', 'partner')} className="hover:text-amber-300 transition-colors">• Partner / Tie-Up Collaborations</a>
+              
+              <a href="#structure" onClick={(e) => handleLinkClick(e, 'structure')} className="text-amber-350 font-bold hover:text-amber-300 transition-colors flex items-center gap-1.5 border border-amber-900 bg-amber-950/40 p-2 rounded-xl max-w-xs hover:border-amber-700 mt-2">
                 <Landmark className="w-4 h-4 text-orange-400" />
-                <span>Visual Website Structure Flowchart</span>
+                <span>Visual Website Flowchart Map</span>
               </a>
-              <div className="text-[10px] text-stone-400 space-y-1 bg-amber-955/30 p-2.5 rounded-lg max-w-xs mt-1 border border-amber-900/40">
-                <p>• Sec Code: <strong>VSP/BK4/108/2026</strong></p>
-                <p>• Compliance: <strong>80G Registered</strong></p>
-              </div>
             </div>
           </div>
         </div>
       </div>
 
       {/* Solid compliance panel & Legal Copyright */}
-      <div className="bg-amber-955 py-6 text-center text-[10px] text-stone-400 font-mono border-t border-amber-900/50 relative z-10 px-4">
+      <div className="bg-amber-950 py-6 text-center text-[10px] text-stone-400 font-mono border-t border-amber-900/50 relative z-10 px-4">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
           
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 text-[11px]" id="compliance_info_footer_section">

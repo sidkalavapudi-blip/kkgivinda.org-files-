@@ -3,31 +3,23 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
-import { Image as ImageIcon, Sparkles, Database, FileImage, X, Search } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
-import { GALLERY_ITEMS } from '../data';
+import React from 'react';
+import { Sparkles, FileImage } from 'lucide-react';
 
 export default function Gallery() {
-  const [filter, setFilter] = useState<string>('All');
-  const [selectedImage, setSelectedImage] = useState<string | null>(null);
-
-  const categories = ['All', 'Temples', 'Welfare'];
-
-  const filteredItems = filter === 'All' 
-    ? GALLERY_ITEMS 
-    : GALLERY_ITEMS.filter(item => item.category === filter);
-
-  // Find selected item details for lightbox
-  const selectedItemDetails = GALLERY_ITEMS.find(item => item.image === selectedImage);
-
   return (
     <section id="gallery" className="py-16 sm:py-24 bg-gradient-to-b from-white to-amber-50/40 overflow-hidden min-h-[60vh] flex flex-col justify-center">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full text-center">
         
-        {/* Under Construction Icon */}
-        <div className="inline-flex items-center justify-center p-5 bg-orange-50/80 border border-orange-200/60 rounded-full mb-6 shadow-sm">
-          <Sparkles className="w-10 h-10 text-orange-500 animate-pulse" />
+        {/* Centered Under Construction Indicator */}
+        <div className="mb-6 flex justify-center" id="gallery_construction_badge">
+          <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[10px] sm:text-xs font-mono font-bold uppercase tracking-widest bg-amber-100 text-amber-900 border border-amber-300 shadow-xs">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-600"></span>
+            </span>
+            Portal Under Construction
+          </span>
         </div>
         
         <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-amber-950 tracking-wide mb-8">
